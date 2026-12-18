@@ -165,8 +165,10 @@ window.__ModuleLoader__.load({
         font-variant-numeric: tabular-nums;
         letter-spacing: 0;
       }
-      .dsb-balance .dsb-value { font-size: 11px; }
-      .dsb-today .dsb-value, .dsb-month .dsb-value { color: var(--dsw-alias-label-secondary); font-weight: 500; }
+      .dsb-balance .dsb-value { color: var(--dsw-alias-state-business-primary); }
+      .dsb-today .dsb-value { color: var(--dsw-alias-state-success-primary); }
+      .dsb-month .dsb-value { color: var(--dsw-alias-state-done-primary); }
+      .dsb-value.dsb-masked { color: var(--dsw-alias-label-secondary); }
       .dsb-masked { letter-spacing: 0.08em; }
       .dsb-sep { display: inline-block; flex: none; width: 1px; height: 12px; background: var(--dsw-alias-border-l2); opacity: 0.8; }
       .dsb-iconbtn {
@@ -280,7 +282,7 @@ window.__ModuleLoader__.load({
       .dsb-balance-label { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 500; line-height: 1.4; }
       .dsb-balance-number {
         margin-top: 2px;
-        color: var(--dsw-alias-label-primary);
+        color: var(--dsw-alias-state-business-primary);
         font-size: 27px;
         font-weight: 600;
         line-height: 1.15;
@@ -288,6 +290,7 @@ window.__ModuleLoader__.load({
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
+      .dsb-balance-number.dsb-masked { color: var(--dsw-alias-label-secondary); }
       .dsb-balance-meta {
         display: flex;
         flex-wrap: wrap;
@@ -319,6 +322,9 @@ window.__ModuleLoader__.load({
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
+      .dsb-usage-card--month .dsb-usage-cost { color: var(--dsw-alias-state-done-primary); }
+      .dsb-usage-card--today .dsb-usage-cost { color: var(--dsw-alias-state-success-primary); }
+      .dsb-usage-cost.dsb-masked { color: var(--dsw-alias-label-secondary); }
       .dsb-usage-cost-label { margin-top: 1px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 1.4; }
       .dsb-usage-facts {
         display: flex;
@@ -566,7 +572,8 @@ window.__ModuleLoader__.load({
     function UsageCard(props) {
       const t = props.t;
       const hidden = props.hidden;
-      return h('div', { className: 'dsb-usage-card' },
+      const metric = props.metric === 'today' || props.metric === 'month' ? ' dsb-usage-card--' + props.metric : '';
+      return h('div', { className: 'dsb-usage-card' + metric },
         h('div', { className: 'dsb-usage-head' },
           h('span', { className: 'dsb-usage-title' }, props.title),
           props.period ? h('span', { className: 'dsb-usage-period' }, props.period) : null
@@ -843,6 +850,7 @@ window.__ModuleLoader__.load({
             nodes.push(h('div', { className: 'dsb-usage-grid', key: 'usage' },
               h(UsageCard, {
                 key: 'month',
+                metric: 'month',
                 title: t('usage.month'),
                 period: formatMonth(data.month, lang),
                 cost: spend ? spend.month : null,
@@ -855,6 +863,7 @@ window.__ModuleLoader__.load({
               }),
               h(UsageCard, {
                 key: 'today',
+                metric: 'today',
                 title: t('usage.today'),
                 period: '',
                 cost: spend ? spend.today : null,
