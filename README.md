@@ -1,6 +1,8 @@
 # DeepSeek 余额
 
 一个显示在 Windows 版 DeepSeek Harness 顶部标题栏右侧空白区的 DSH 插件：实时查看 DeepSeek 余额、赠金、今日和本月用量，并且可以一键隐藏所有金额。
+![Uploading image.png…]()
+
 
 ## 安装
 
