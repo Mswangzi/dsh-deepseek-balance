@@ -2,9 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { collectStatus, safeLink } from '../lib/collect.js'
-import { statusErrorCode } from '../lib/usage.js'
+import { beijingRange, statusErrorCode } from '../lib/usage.js'
 
 const NOW = new Date('2026-12-18T14:00:00.000Z')
+const RANGE = beijingRange(NOW)
+const YESTERDAY = RANGE.dayStartSec - 86400
 
 function jsonResponse(body, status = 200) {
   return {
@@ -24,36 +26,53 @@ const SUMMARY = envelope({
   total_costs: [{ currency: 'CNY', amount: '386.7968129400000000' }],
 })
 const AMOUNT = envelope({
-  total: [],
-  days: [{
-    date: '2026-12-18',
-    data: [{
-      model: 'deepseek-flash',
-      usage: [
-        { type: 'PROMPT_CACHE_HIT_TOKEN', amount: '94205312' },
-        { type: 'PROMPT_CACHE_MISS_TOKEN', amount: '1535756' },
-        { type: 'RESPONSE_TOKEN', amount: '547248' },
-        { type: 'REQUEST', amount: '381' },
-      ],
+  start: RANGE.monthStartSec,
+  end: RANGE.nextMonthStartSec,
+  bucket: 86400,
+  models: ['deepseek-flash'],
+  functions: [],
+  function_series: [],
+  series: [{
+    api_key: { tracking_id: 'test-key', name: 'Code', sensitive_id: 'sk-test****', valid: true },
+    model: 'deepseek-flash',
+    buckets: [{
+      time: YESTERDAY,
+      usage: {
+        PROMPT_CACHE_HIT_TOKEN: 1000,
+        PROMPT_CACHE_MISS_TOKEN: 100,
+        RESPONSE_TOKEN: 10,
+        REQUEST: 5,
+      },
+    }, {
+      time: RANGE.dayStartSec,
+      usage: {
+        PROMPT_CACHE_HIT_TOKEN: 94205312,
+        PROMPT_CACHE_MISS_TOKEN: 1535756,
+        RESPONSE_TOKEN: 547248,
+        REQUEST: 381,
+      },
     }],
   }],
 })
-const COST = envelope([{
-  currency: 'CNY',
-  total: [],
-  days: [{
-    date: '2026-12-18',
-    data: [{
+const COST = envelope({
+  start: RANGE.monthStartSec,
+  end: RANGE.nextMonthStartSec,
+  bucket: 86400,
+  models: ['deepseek-flash'],
+  functions: [],
+  data: [{
+    currency: 'CNY',
+    series: [{
+      api_key: { tracking_id: 'test-key', name: 'Code', sensitive_id: 'sk-test****', valid: true },
       model: 'deepseek-flash',
-      usage: [
-        { type: 'PROMPT_CACHE_HIT_TOKEN', amount: '1.8841062400000000' },
-        { type: 'PROMPT_CACHE_MISS_TOKEN', amount: '1.5357560000000000' },
-        { type: 'RESPONSE_TOKEN', amount: '2.1889920000000000' },
-        { type: 'REQUEST', amount: '0' },
+      buckets: [
+        { time: YESTERDAY, cost: '0.1000000000000000' },
+        { time: RANGE.dayStartSec, cost: '5.6088542400000000' },
       ],
     }],
+    function_series: [],
   }],
-}])
+})
 
 function fakeAccount(token = 'platform-grant') {
   return {
@@ -99,8 +118,8 @@ test('safeLink accepts only http(s) destinations', () => {
 test('collectStatus reads balance, spend, and usage from the DSH account session', async () => {
   const fetchImpl = fakeFetch([
     ['/api/v0/users/get_user_summary', jsonResponse(SUMMARY)],
-    ['/api/v0/usage/amount', jsonResponse(AMOUNT)],
-    ['/api/v0/usage/cost', jsonResponse(COST)],
+    ['/api/v0/usage/by_api_key/amount', jsonResponse(AMOUNT)],
+    ['/api/v0/usage/by_api_key/cost', jsonResponse(COST)],
   ])
   const payload = await collectStatus({ account: fakeAccount('secret-token'), fetchImpl, now: NOW })
 
@@ -111,17 +130,17 @@ test('collectStatus reads balance, spend, and usage from the DSH account session
     currency: 'CNY', toppedUp: 119.45117226, bonus: 0, total: 119.45117226,
   })
   assert.equal(payload.spend.total, 386.79681294)
-  assert.equal(payload.spend.month, 5.60885424)
+  assert.equal(payload.spend.month, 5.70885424)
   assert.equal(payload.spend.today, 5.60885424)
   assert.deepEqual(payload.usage.today, { tokens: 96288316, requests: 381 })
-  assert.deepEqual(payload.usage.month, { tokens: 96288316, requests: 381 })
+  assert.deepEqual(payload.usage.month, { tokens: 96289426, requests: 386 })
   assert.equal(payload.usageError, null)
   assert.equal(payload.links.usage, 'https://platform.deepseek.com/usage')
 
   const calls = fetchImpl.calls
   assert.equal(calls.length, 3)
-  const usageCall = calls.find((call) => call.url.includes('/api/v0/usage/amount'))
-  assert.match(usageCall.url, /\?month=12&year=2026$/)
+  const usageCall = calls.find((call) => call.url.includes('/api/v0/usage/by_api_key/amount'))
+  assert.match(usageCall.url, new RegExp(`\\?start=${RANGE.monthStartSec}&end=${RANGE.nextMonthStartSec}&tz=28800$`))
   assert.equal(usageCall.headers['x-dsh-auth-token'], 'secret-token')
   assert.equal(typeof usageCall.headers['x-client-version'], 'string')
   assert.equal(typeof usageCall.headers['x-client-platform'], 'string')
@@ -131,8 +150,8 @@ test('collectStatus reads balance, spend, and usage from the DSH account session
 test('collectStatus keeps balance when the private usage endpoints fail', async () => {
   const fetchImpl = fakeFetch([
     ['/api/v0/users/get_user_summary', jsonResponse(SUMMARY)],
-    ['/api/v0/usage/amount', jsonResponse({ code: 0, data: {} }, 500)],
-    ['/api/v0/usage/cost', jsonResponse({ code: 0, data: {} }, 500)],
+    ['/api/v0/usage/by_api_key/amount', jsonResponse({ code: 0, data: {} }, 500)],
+    ['/api/v0/usage/by_api_key/cost', jsonResponse({ code: 0, data: {} }, 500)],
   ])
   const payload = await collectStatus({ account: fakeAccount(), fetchImpl, now: NOW })
   assert.equal(payload.ok, true)

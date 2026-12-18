@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
+  beijingRange,
+  parseByKeyAmount,
+  parseByKeyCost,
   parseEnvelope,
   parseSummary,
   parseUsageAmount,
@@ -30,6 +33,53 @@ test('shanghaiParts uses the UTC+8 calendar at a month boundary', () => {
   assert.equal(parts.monthKey, '2027-01')
   assert.equal(parts.year, 2027)
   assert.equal(parts.month, 1)
+})
+
+test('beijingRange returns exact UTC+8 day and month boundaries', () => {
+  const range = beijingRange(new Date('2026-12-18T16:31:46.000Z'))
+  assert.equal(range.date, '2026-12-19')
+  assert.equal(range.monthKey, '2026-12')
+  assert.equal(range.dayStartSec, 1797609600)
+  assert.equal(new Date(range.dayStartSec * 1000).toISOString(), '2026-12-18T16:00:00.000Z')
+  assert.equal(new Date(range.dayEndSec * 1000).toISOString(), '2026-12-19T16:00:00.000Z')
+  assert.equal(new Date(range.monthStartSec * 1000).toISOString(), '2026-11-30T16:00:00.000Z')
+  assert.equal(new Date(range.nextMonthStartSec * 1000).toISOString(), '2026-12-31T16:00:00.000Z')
+})
+
+test('parseByKeyAmount attributes only buckets inside the Beijing day to today', () => {
+  const dayStart = 1797609600
+  const usage = parseByKeyAmount({
+    series: [{
+      buckets: [
+        { time: dayStart, usage: { PROMPT_CACHE_HIT_TOKEN: 100, RESPONSE_TOKEN: 10, REQUEST: 3, PROMPT_TOKEN: 999 } },
+        { time: dayStart + 86400, usage: { PROMPT_TOKEN: 40, REQUEST: 5 } },
+      ],
+    }],
+  }, dayStart, dayStart + 86400)
+  assert.deepEqual(usage.today, { tokens: 110, requests: 3 })
+  assert.deepEqual(usage.month, { tokens: 150, requests: 8 })
+})
+
+test('parseByKeyCost sums currency buckets and prefers the balance currency', () => {
+  const dayStart = 1797609600
+  const cost = parseByKeyCost({
+    data: [
+      {
+        currency: 'USD',
+        series: [{ buckets: [{ time: dayStart, cost: '9' }] }],
+      },
+      {
+        currency: 'CNY',
+        series: [{
+          buckets: [
+            { time: dayStart, cost: '1.5' },
+            { time: dayStart + 86400, cost: '2' },
+          ],
+        }],
+      },
+    ],
+  }, dayStart, dayStart + 86400, 'CNY')
+  assert.deepEqual(cost, { currency: 'CNY', month: 3.5, today: 1.5 })
 })
 
 test('parseEnvelope returns biz_data and classifies envelope failures', () => {

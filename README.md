@@ -29,11 +29,12 @@
 | 数据 | 来源 |
 | --- | --- |
 | 充值余额、赠金、累计消费 | 当前 DSH DeepSeek 账号的 `GET https://platform.deepseek.com/api/v0/users/get_user_summary` |
-| 本月 / 今日 Token 用量与调用次数 | `GET https://platform.deepseek.com/api/v0/usage/amount?month=M&year=Y` |
-| 本月 / 今日消费 | `GET https://platform.deepseek.com/api/v0/usage/cost?month=M&year=Y` |
+| 本月 / 今日 Token 用量与调用次数 | `GET https://platform.deepseek.com/api/v0/usage/by_api_key/amount?start=&end=&tz=28800` |
+| 本月 / 今日消费 | `GET https://platform.deepseek.com/api/v0/usage/by_api_key/cost?start=&end=&tz=28800` |
 | 仅配置 API Key 时的余额回退 | `GET https://api.deepseek.com/user/balance` |
 
 - 使用 DSH 账号登录时，Host 半区通过 `ctx.deepseekAccount.getPlatformSession()` 读取当前账号会话，在 Host 进程内直接请求官方平台；账号令牌只留在 Host，不会发送到浏览器，也不会保存到插件自己的文件里。
+- 用量接口按北京时间（UTC+8）的自然日和自然月查询，并只汇总落在当天边界内的用量桶；这样即使平台旧版按月份接口仍把凌晨用量记在前一天，也能正确显示“今日”的消费和 Token。
 - 私有平台用量接口不可用时，余额仍会正常显示，用量区域会提示暂时无法读取。
 - 如果当前没有登录 DSH 的 DeepSeek 账号但配置了 `DEEPSEEK_API_KEY`，插件会退回官方 API Key 余额接口，仅显示余额；用量统计需要登录账号。
 
@@ -73,4 +74,4 @@ node --check G:\DSH\plugins\deepseek-balance\client.js
 node --check G:\DSH\plugins\deepseek-balance\index.js
 ```
 
-测试覆盖平台响应解析、钱包币种选择、Token 去重、北京时间的月份与日期边界、账号会话路径、用量接口失败降级、API Key 回退与错误分类。
+测试覆盖平台响应解析、钱包币种选择、Token 去重、北京时间的月份与日期边界、时区感知的今日/本月用量汇总、账号会话路径、用量接口失败降级、API Key 回退与错误分类。
