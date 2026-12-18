@@ -114,7 +114,7 @@ window.__ModuleLoader__.load({
         right: 10px;
         bottom: 4px;
         z-index: 100;
-        height: 28px;
+        height: 22px;
         color: var(--dsw-alias-label-primary);
         font-family: inherit;
         font-size: 12px;
@@ -127,7 +127,7 @@ window.__ModuleLoader__.load({
       .dsb-dock {
         display: flex;
         align-items: center;
-        height: 28px;
+        height: 22px;
         max-width: 100%;
         overflow: hidden;
         background: transparent;
@@ -176,8 +176,8 @@ window.__ModuleLoader__.load({
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
         padding: 0;
         border: 0;
         border-radius: 999px;
@@ -188,7 +188,7 @@ window.__ModuleLoader__.load({
       }
       .dsb-iconbtn:hover { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
       .dsb-iconbtn:disabled { cursor: default; opacity: 0.55; }
-      .dsb-eye { width: 24px; height: 24px; margin-right: 1px; }
+      .dsb-eye { width: 22px; height: 22px; margin-right: 1px; }
       .dsb-iconbtn.dsb-eye--hidden { color: var(--dsw-alias-brand-primary); }
       .dsb-stale-dot {
         display: inline-block;
@@ -201,7 +201,7 @@ window.__ModuleLoader__.load({
       .dsb-pop {
         position: absolute;
         top: auto;
-        bottom: 32px;
+        bottom: 26px;
         right: 0;
         width: 328px;
         max-width: calc(100vw - 24px);
