@@ -990,11 +990,6 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function BalanceSurface(props) {
-      const supported = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-windows-titlebar');
-      return supported ? h(BalanceWidget, props) : null;
-    }
-
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -1015,7 +1010,7 @@ window.__ModuleLoader__.load({
             order: 6,
             label: function () { return t('app.title'); },
           }, function (slotProps) {
-            return h(BalanceSurface, Object.assign({}, slotProps, { locale: locale, t: t }));
+            return h(BalanceWidget, Object.assign({}, slotProps, { locale: locale, t: t }));
           });
         });
       },
