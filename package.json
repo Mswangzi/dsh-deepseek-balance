@@ -1,0 +1,55 @@
+{
+  "name": "mswangzi-dsh-deepseek-balance",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "在 Windows 版 DSH 顶部标题栏显示 DeepSeek 充值余额、赠金、今日与本月用量，并可一键隐藏金额。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "balance",
+    "usage",
+    "titlebar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mswangzi/dsh-deepseek-balance.git"
+  },
+  "homepage": "https://github.com/Mswangzi/dsh-deepseek-balance#readme",
+  "bugs": {
+    "url": "https://github.com/Mswangzi/dsh-deepseek-balance/issues"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}
