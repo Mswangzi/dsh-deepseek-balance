@@ -108,13 +108,13 @@ window.__ModuleLoader__.load({
     };
 
     const CSS = `
-      .dsb-root { display: none; }
-      html[data-windows-titlebar] .dsb-root {
+      .dsb-root {
         display: block;
         position: absolute;
-        top: 4px;
-        right: 150px;
-        height: 32px;
+        right: 10px;
+        bottom: 4px;
+        z-index: 100;
+        height: 28px;
         color: var(--dsw-alias-label-primary);
         font-family: inherit;
         font-size: 12px;
@@ -127,21 +127,19 @@ window.__ModuleLoader__.load({
       .dsb-dock {
         display: flex;
         align-items: center;
-        height: 32px;
+        height: 28px;
         max-width: 100%;
         overflow: hidden;
-        border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 999px;
-        background: var(--dsw-alias-bg-layer-1);
+        background: transparent;
         white-space: nowrap;
       }
       .dsb-main {
         display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
         height: 100%;
         min-width: 0;
-        padding: 0 3px 0 9px;
+        padding: 0 2px 0 8px;
         margin: 0;
         border: 0;
         border-radius: 999px 0 0 999px;
@@ -156,18 +154,19 @@ window.__ModuleLoader__.load({
         outline: 2px solid var(--dsw-alias-brand-primary);
         outline-offset: -2px;
       }
-      .dsb-wallet { display: inline-flex; flex: none; color: var(--dsw-alias-brand-primary); }
+      .dsb-wallet { display: inline-flex; flex: none; color: var(--dsw-alias-label-secondary); }
+      .dsb-main:hover .dsb-wallet { color: var(--dsw-alias-label-primary); }
       .dsb-metric { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; }
       .dsb-label { color: var(--dsw-alias-label-secondary); font-size: 11px; font-weight: 500; }
       .dsb-value {
-        color: var(--dsw-alias-label-primary);
-        font-size: 13px;
-        font-weight: 600;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 11px;
+        font-weight: 500;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.01em;
+        letter-spacing: 0;
       }
-      .dsb-balance .dsb-value { font-size: 13.5px; }
-      .dsb-today .dsb-value, .dsb-month .dsb-value { color: var(--dsw-alias-label-secondary); font-weight: 600; }
+      .dsb-balance .dsb-value { font-size: 11px; }
+      .dsb-today .dsb-value, .dsb-month .dsb-value { color: var(--dsw-alias-label-secondary); font-weight: 500; }
       .dsb-masked { letter-spacing: 0.08em; }
       .dsb-sep { display: inline-block; flex: none; width: 1px; height: 12px; background: var(--dsw-alias-border-l2); opacity: 0.8; }
       .dsb-iconbtn {
@@ -175,8 +174,8 @@ window.__ModuleLoader__.load({
         align-items: center;
         justify-content: center;
         flex: none;
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
         padding: 0;
         border: 0;
         border-radius: 999px;
@@ -187,7 +186,7 @@ window.__ModuleLoader__.load({
       }
       .dsb-iconbtn:hover { color: var(--dsw-alias-label-primary); background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent); }
       .dsb-iconbtn:disabled { cursor: default; opacity: 0.55; }
-      .dsb-eye { width: 28px; height: 28px; margin-right: 1px; }
+      .dsb-eye { width: 24px; height: 24px; margin-right: 1px; }
       .dsb-iconbtn.dsb-eye--hidden { color: var(--dsw-alias-brand-primary); }
       .dsb-stale-dot {
         display: inline-block;
@@ -199,7 +198,8 @@ window.__ModuleLoader__.load({
       }
       .dsb-pop {
         position: absolute;
-        top: 36px;
+        top: auto;
+        bottom: 32px;
         right: 0;
         width: 328px;
         max-width: calc(100vw - 24px);
@@ -384,7 +384,7 @@ window.__ModuleLoader__.load({
         .dsb-today, .dsb-sep-today { display: none; }
       }
       @media (max-width: 930px) {
-        html[data-windows-titlebar] .dsb-root { display: none; }
+        .dsb-root { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
         .dsb-spin { animation: none; }

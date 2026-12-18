@@ -2,14 +2,14 @@
   "name": "mswangzi-dsh-deepseek-balance",
   "version": "1.0.0",
   "type": "module",
-  "description": "在 Windows 版 DSH 顶部标题栏显示 DeepSeek 充值余额、赠金、今日与本月用量，并可一键隐藏金额。",
+  "description": "在 DSH 窗口右下角显示 DeepSeek 充值余额、赠金、今日与本月用量，并可一键隐藏金额。",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek",
     "balance",
     "usage",
-    "titlebar"
+    "widget"
   ],
   "repository": {
     "type": "git",

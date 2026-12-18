@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DeepSeek balance",
-    "description": "Shows DeepSeek balance and usage on the right side of the Windows DSH title bar. The balance comes from the signed-in DSH DeepSeek account and includes top-up credit and bonus credit; the panel also shows today's and this month's spend, token usage, request counts, and total spend. Click the strip for details, or use the eye button to hide or reveal every amount. The hidden preference stays on this device. Data refreshes every 60 seconds automatically and can be refreshed manually from the panel. The plugin requests data only from the official DeepSeek platform and does not store account tokens."
+    "description": "Shows DeepSeek balance and usage in the bottom-right corner of the DSH window. The balance comes from the signed-in DSH DeepSeek account and includes top-up credit and bonus credit; the panel also shows today's and this month's spend, token usage, request counts, and total spend. Click the strip for details, or use the eye button to hide or reveal every amount. The hidden preference stays on this device. Data refreshes every 60 seconds automatically and can be refreshed manually from the panel. The plugin requests data only from the official DeepSeek platform and does not store account tokens."
   }
 }
