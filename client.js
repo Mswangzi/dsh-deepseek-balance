@@ -10,30 +10,41 @@ window.__ModuleLoader__.load({
     const STATUS_URL = '/dsh-deepseek-balance/status';
     const REFRESH_MS = 60000;
 
-    // Decorative roofs that sit above the balance strip. Clicking the roof
-    // cycles through these styles; the choice is stored locally. Every style
-    // carries a palette and three cats that lounge on the tiles.
+    // Decorative grey-brick / dark-tile roofs with green vines above the
+    // balance strip. Clicking the roof cycles these styles; the choice is
+    // stored locally. Every style carries a tile palette and a vine palette.
     const ROOF_STYLES = [
       {
-        id: 'red', name: { zh: '红瓦小屋', en: 'Red tiles' },
-        roof: '#C05338', roofDark: '#8F3825', tile: '#E07B5D', ridge: '#F0A184',
-        cats: ['#F0A860', '#F7F1E6', '#7E8590'],
+        id: 'ivy', name: { zh: '青瓦常春藤', en: 'Blue tiles & ivy' },
+        tile: '#6E7C82', tileDark: '#4E5B61', tileLight: '#A2B0B4',
+        brick: '#87939A', brickDark: '#66727A',
+        vine: '#5C7A4A', leaf: '#6F9B54', leafLight: '#93BC72', flower: '#F2F0E2',
       },
       {
-        id: 'blue', name: { zh: '青瓦庭院', en: 'Blue tiles' },
-        roof: '#4B6E80', roofDark: '#34505E', tile: '#6E97A8', ridge: '#9CC1CE',
-        cats: ['#F2EFE7', '#E8B978', '#6E7480'],
+        id: 'creeper', name: { zh: '黛瓦爬山虎', en: 'Dark tiles & creeper' },
+        tile: '#55646E', tileDark: '#3C4A53', tileLight: '#84939C',
+        brick: '#76848C', brickDark: '#58666E',
+        vine: '#4E6E3A', leaf: '#5E8C43', leafLight: '#82B05F', flower: '#E8E0C8',
       },
       {
-        id: 'candy', name: { zh: '糖霜甜屋', en: 'Candy house' },
-        roof: '#C97BA6', roofDark: '#9C5582', tile: '#E6A8C8', ridge: '#F6CFE2',
-        cats: ['#FFF4E8', '#C9A7D8', '#8D7B9C'],
+        id: 'wisteria', name: { zh: '烟瓦紫藤', en: 'Mist tiles & wisteria' },
+        tile: '#74808A', tileDark: '#56626C', tileLight: '#9AA6AF',
+        brick: '#8B979E', brickDark: '#6B777F',
+        vine: '#6B7A52', leaf: '#7E9A66', leafLight: '#A6BE8C', flower: '#B48AC4',
       },
       {
-        id: 'wood', name: { zh: '原木小屋', en: 'Timber cabin' },
-        roof: '#A0703F', roofDark: '#7B522D', tile: '#C2915E', ridge: '#E0B98A',
-        cats: ['#E8C79A', '#F5EFE2', '#9A6B4F'],
+        id: 'brickvine', name: { zh: '砖青藤', en: 'Grey brick & vine' },
+        tile: '#7C8C8E', tileDark: '#5C6E70', tileLight: '#AEBBBB',
+        brick: '#93A0A0', brickDark: '#718080',
+        vine: '#5F8046', leaf: '#79A05C', leafLight: '#9CC47C', flower: '#F5EFE0',
       },
+    ];
+
+    // One black cat and one white cat hop around on the roof. Each keeps its
+    // own random timer so their jumps rarely line up.
+    const ROOF_CATS = [
+      { color: '#2F2C2B', eye: 'rgba(255,255,255,.92)', nose: 'rgba(255,255,255,.72)', belly: 'rgba(246,241,230,.82)', scale: 1.0 },
+      { color: '#F6F1E6', eye: 'rgba(52,44,38,.82)', nose: 'rgba(52,44,38,.55)', scale: 1.12 },
     ];
     const ERROR_CODES = {
       'no-account': true,
@@ -175,9 +186,22 @@ window.__ModuleLoader__.load({
       .dsb-roof:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; border-radius: 6px; }
       .dsb-roof svg { display: block; width: 100%; height: 100%; overflow: visible; }
       .dsb-cat-tail { transform-box: fill-box; transform-origin: right center; animation: dsb-tail 2.6s ease-in-out infinite; }
-      .dsb-cat:nth-of-type(2) .dsb-cat-tail { animation-delay: .5s; }
-      .dsb-cat:nth-of-type(3) .dsb-cat-tail { animation-delay: 1.1s; }
+      .dsb-cat--white .dsb-cat-tail { animation-delay: .45s; }
       @keyframes dsb-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(14deg); } }
+      .dsb-cat-hop { transform-box: fill-box; transform-origin: center bottom; }
+      .dsb-cat-hop.is-hopping {
+        animation: dsb-hop var(--dsb-hop-duration, .8s) cubic-bezier(.3, 0, .3, 1) 1;
+      }
+      @keyframes dsb-hop {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        22% { transform: translateY(var(--dsb-hop, -9px)) rotate(calc(var(--dsb-tilt, 6deg) * -1)); }
+        42% { transform: translateY(0) rotate(0deg); }
+        62% { transform: translateY(calc(var(--dsb-hop, -9px) * 0.5)) rotate(var(--dsb-tilt, 5deg)); }
+        80% { transform: translateY(0) rotate(0deg); }
+      }
+      .dsb-vine { transform-box: fill-box; transform-origin: top center; animation: dsb-vine 4.2s ease-in-out infinite; }
+      .dsb-vine + .dsb-vine { animation-delay: 1.6s; }
+      @keyframes dsb-vine { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
       .dsb-dock {
         display: flex;
         align-items: center;
@@ -449,6 +473,8 @@ window.__ModuleLoader__.load({
       @media (prefers-reduced-motion: reduce) {
         .dsb-spin { animation: none; }
         .dsb-cat-tail { animation: none; }
+        .dsb-cat-hop.is-hopping { animation: none; }
+        .dsb-vine { animation: none; }
         .dsb-main, .dsb-iconbtn, .dsb-link { transition: none; }
       }
     `;
@@ -642,12 +668,10 @@ window.__ModuleLoader__.load({
     }
 
     /** One lounging cat drawn as a small SVG silhouette with a swishing tail. */
-    function Cat(props) {
+    /** The cat silhouette without any animation, so the hop can wrap it. */
+    function CatFigure(props) {
       const color = props.color;
-      return h('g', {
-        className: 'dsb-cat',
-        transform: 'translate(' + props.x + ',' + props.y + ') scale(' + (props.scale || 1) + ')',
-      },
+      return h(React.Fragment, null,
         // tail
         h('path', {
           className: 'dsb-cat-tail',
@@ -656,29 +680,135 @@ window.__ModuleLoader__.load({
         }),
         // body
         h('ellipse', { cx: 8.5, cy: 12, rx: 6.4, ry: 5.4, fill: color }),
+        props.belly ? h('ellipse', { cx: 8.5, cy: 12.4, rx: 3.2, ry: 3.1, fill: props.belly }) : null,
         // head
         h('circle', { cx: 8.5, cy: 5.2, r: 4.6, fill: color }),
         // ears
         h('path', { d: 'M4.6 3.2 L3.6 -1.2 L7.6 1.4 Z', fill: color }),
         h('path', { d: 'M12.4 3.2 L13.4 -1.2 L9.4 1.4 Z', fill: color }),
         // eyes
-        h('circle', { cx: 6.9, cy: 5.3, r: 0.8, fill: 'rgba(255,255,255,.92)' }),
-        h('circle', { cx: 10.1, cy: 5.3, r: 0.8, fill: 'rgba(255,255,255,.92)' }),
+        h('circle', { cx: 6.9, cy: 5.3, r: 0.8, fill: props.eye }),
+        h('circle', { cx: 10.1, cy: 5.3, r: 0.8, fill: props.eye }),
         // little nose
-        h('circle', { cx: 8.5, cy: 6.9, r: 0.55, fill: 'rgba(255,255,255,.75)' })
+        h('circle', { cx: 8.5, cy: 6.9, r: 0.55, fill: props.nose })
       );
     }
 
-    /** Clickable decorative roof with three cats; click cycles the style. */
+    /**
+     * One lively cat. Its own timer schedules a hop at a random interval,
+     * with a random height, tilt and duration; keying the inner group restarts
+     * the CSS hop animation for each leap.
+     */
+    function LivelyCat(props) {
+      const [jump, setJump] = React.useState(null);
+
+      React.useEffect(function () {
+        let timer = null;
+        let cancelled = false;
+        const reduced = typeof window.matchMedia === 'function'
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return undefined;
+
+        function schedule(delay) {
+          if (cancelled) return;
+          timer = window.setTimeout(function () {
+            if (cancelled) return;
+            const duration = 0.58 + Math.random() * 0.5;
+            const height = 7 + Math.random() * 10;
+            const tilt = 4 + Math.random() * 5;
+            setJump({
+              id: Date.now() + Math.random(),
+              duration: duration,
+              height: height,
+              tilt: tilt,
+            });
+            schedule((duration + 0.8 + Math.random() * 2.8) * 1000);
+          }, delay);
+        }
+
+        schedule(350 + Math.random() * 2200);
+        return function () {
+          cancelled = true;
+          if (timer !== null) window.clearTimeout(timer);
+        };
+      }, []);
+
+      const style = jump ? {
+        '--dsb-hop': '-' + jump.height.toFixed(1) + 'px',
+        '--dsb-tilt': jump.tilt.toFixed(1) + 'deg',
+        '--dsb-hop-duration': jump.duration.toFixed(2) + 's',
+      } : undefined;
+      return h('g', {
+        className: 'dsb-cat ' + (props.white ? 'dsb-cat--white' : 'dsb-cat--black'),
+        transform: 'translate(' + props.x + ',' + props.y + ') scale(' + (props.scale || 1) + ')',
+      },
+        h('g', {
+          key: jump ? jump.id : 'rest',
+          className: 'dsb-cat-hop' + (jump ? ' is-hopping' : ''),
+          style: style,
+        }, h(CatFigure, {
+          color: props.color,
+          eye: props.eye,
+          nose: props.nose,
+          belly: props.belly,
+        }))
+      );
+    }
+
+    /** A trailing vine sprig with leaves and a small flower. */
+    function VineSprig(props) {
+      const s = props.s;
+      const mirror = props.mirror ? -1 : 1;
+      const x = props.x;
+      const y = props.y;
+      const leaves = [];
+      const offsets = [
+        [4, 6, -34], [-2, 13, 28], [6, 20, -22], [1, 27, 34],
+      ];
+      for (let i = 0; i < offsets.length; i++) {
+        const o = offsets[i];
+        leaves.push(h('ellipse', {
+          key: 'leaf' + i,
+          cx: x + o[0] * mirror,
+          cy: y + o[1],
+          rx: 4.4, ry: 2.5,
+          transform: 'rotate(' + (o[2] * mirror) + ' ' + (x + o[0] * mirror) + ' ' + (y + o[1]) + ')',
+          fill: i % 2 === 0 ? s.leaf : s.leafLight,
+        }));
+      }
+      return h('g', { className: 'dsb-vine' },
+        h('path', {
+          d: 'M ' + x + ' ' + y
+            + ' C ' + (x + 8 * mirror) + ' ' + (y + 8)
+            + ' ' + (x - 4 * mirror) + ' ' + (y + 18)
+            + ' ' + (x + 5 * mirror) + ' ' + (y + 30),
+          fill: 'none', stroke: s.vine, strokeWidth: 1.7, strokeLinecap: 'round',
+        }),
+        leaves,
+        h('circle', { cx: x + 5 * mirror, cy: y + 31, r: 2, fill: s.flower })
+      );
+    }
+
+    /** Clickable grey-brick / dark-tile roof with vines and two lively cats. */
     function Roof(props) {
       const s = props.style;
       const label = props.t('roof.title') + ' · ' + s.name[props.lang];
       const tiles = [];
+      const eaves = [];
       for (let i = 0; i < 11; i++) {
+        const x = 2 + i * 22;
         tiles.push(h('path', {
           key: 'tile' + i,
-          d: 'M ' + (2 + i * 22) + ' 20 q 11 -7 22 0',
-          fill: 'none', stroke: s.tile, strokeWidth: 2, strokeLinecap: 'round',
+          d: 'M ' + x + ' 26 L ' + x + ' 21 Q ' + x + ' 15 ' + (x + 11) + ' 15 Q ' + (x + 22) + ' 15 ' + (x + 22) + ' 21 L ' + (x + 22) + ' 26 Z',
+          fill: i % 2 === 0 ? s.tile : s.tileDark,
+        }));
+        tiles.push(h('path', {
+          key: 'shine' + i,
+          d: 'M ' + (x + 4) + ' 21 Q ' + (x + 5) + ' 17 ' + (x + 9) + ' 17',
+          fill: 'none', stroke: s.tileLight, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.8,
+        }));
+        eaves.push(h('circle', {
+          key: 'eave' + i, cx: x + 11, cy: 28.5, r: 3, fill: i % 2 === 0 ? s.brick : s.brickDark,
         }));
       }
       return h('button', {
@@ -689,20 +819,24 @@ window.__ModuleLoader__.load({
         'aria-label': label,
       },
         h('svg', {
-          viewBox: '0 -10 240 46', width: 240, height: 40,
+          viewBox: '0 -12 240 50', width: 240, height: 40,
           preserveAspectRatio: 'xMidYMax meet', 'aria-hidden': true, focusable: 'false',
         },
-          // roof slab (wide top, slightly narrower eave)
-          h('path', { d: 'M2 20 L238 20 L230 30 L10 30 Z', fill: s.roof }),
-          // eave underside
-          h('path', { d: 'M10 30 L230 30 L226 33 L14 33 Z', fill: s.roofDark }),
-          // ridge tiles
-          h('path', { d: 'M2 20 L238 20', stroke: s.ridge, strokeWidth: 2.5, 'aria-hidden': true }),
+          // grey brick course under the eave
+          h('path', { d: 'M8 29 L232 29 L228 36 L12 36 Z', fill: s.brick }),
+          h('path', { d: 'M12 33 L228 33', stroke: s.brickDark, strokeWidth: 1, opacity: 0.6 }),
+          // roof tiles
           tiles,
-          // three cats sitting on the tiles
-          h(Cat, { x: 34, y: 3, color: s.cats[0], scale: 1 }),
-          h(Cat, { x: 110, y: 1, color: s.cats[1], scale: 1.15 }),
-          h(Cat, { x: 186, y: 4, color: s.cats[2], scale: 0.92 })
+          // drip tiles along the eave
+          eaves,
+          // grey tiles ridge
+          h('path', { d: 'M4 15 L236 15', stroke: s.tileDark, strokeWidth: 2, 'aria-hidden': true }),
+          // green vines hanging at both ends
+          h(VineSprig, { s: s, x: 18, y: 16, mirror: false }),
+          h(VineSprig, { s: s, x: 222, y: 16, mirror: true }),
+          // one black cat and one white cat hopping on the tiles
+          h(LivelyCat, Object.assign({ x: 48, y: 2, white: false }, ROOF_CATS[0])),
+          h(LivelyCat, Object.assign({ x: 156, y: 0, white: true }, ROOF_CATS[1]))
         )
       );
     }
